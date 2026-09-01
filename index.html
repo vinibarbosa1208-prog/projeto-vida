@@ -948,7 +948,7 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(circle,
           <li><span class="pf-ic">–</span> Estudos — até 3 disciplinas, sem IA Coach</li>
           <li><span class="pf-ic">–</span> Ranking Global — só visualização</li>
         </ul>
-        <button class="plan-cta" id="btn-plan-free" disabled>Seu plano atual</button>
+        <button class="plan-cta" id="btn-plan-free" disabled onclick="cancelarAssinatura()">Seu plano atual</button>
       </div>
       <div class="plan-card reco">
         <div class="plan-badge">Recomendado</div>
@@ -1167,8 +1167,8 @@ let EDITING_DAY = 0;
 
 function blank(){return{
   v:3,
-  habitos:JSON.parse(JSON.stringify(HABITOS_DEF)),
-  metas:JSON.parse(JSON.stringify(METAS_DEF)),
+  habitos:[], // novo usuário começa sem hábitos pré-definidos — escolhe/cria os próprios
+  metas:[],   // idem para metas pessoais
   dias:{},corrida:{},escritaHist:[],
   totalXP:0,hc:{},conquistas:[],
   streakMax:0,diasPerfeitos:0,diasBons:0,corridaSem:0,escritaStreak:0,
@@ -1208,8 +1208,8 @@ let S = {};
 
 function sanitize(data){
   if(!data||typeof data!=='object') return blank();
-  if(!data.habitos||!Array.isArray(data.habitos))   data.habitos   = JSON.parse(JSON.stringify(HABITOS_DEF));
-  if(!data.metas  ||!Array.isArray(data.metas))     data.metas     = JSON.parse(JSON.stringify(METAS_DEF));
+  if(!data.habitos||!Array.isArray(data.habitos))   data.habitos   = [];
+  if(!data.metas  ||!Array.isArray(data.metas))     data.metas     = [];
   if(!data.dias   ||Array.isArray(data.dias))        data.dias      = {};
   if(!data.corrida||Array.isArray(data.corrida))     data.corrida   = {};
   if(!data.hc     ||Array.isArray(data.hc))          data.hc        = {};
@@ -1380,12 +1380,35 @@ async function logout(){
   showLogin();
 }
 
+let MEU_PLANO='free';
+let PRO_VALID_UNTIL=null;
+async function carregarAssinatura(){
+  MEU_PLANO='free';PRO_VALID_UNTIL=null;
+  if(!sb||!currentUser||currentUser.id==='local') return;
+  try{
+    const{data,error}=await sb.from('subscriptions').select('plano,pro_valid_until').eq('user_id',currentUser.id).maybeSingle();
+    if(!error&&data&&data.plano==='pro'&&(!data.pro_valid_until||new Date(data.pro_valid_until)>new Date())){
+      MEU_PLANO='pro';PRO_VALID_UNTIL=data.pro_valid_until;
+    }
+  }catch(e){console.error('carregarAssinatura error:',e);}
+}
+function souPro(){return MEU_PLANO==='pro';}
+function abrirUpsell(msg){
+  toast(msg,'terr','🔒');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById('page-planos');
+  if(pg)pg.classList.add('active');
+  renderPlanos();
+}
+
 async function enterApp(user){
   currentUser=user;
   showLoading('Carregando seus dados...');
   // Timeout de segurança — se travar, entra mesmo assim
   const timeout = new Promise(resolve => setTimeout(resolve, 5000));
   await Promise.race([loadFromDB(), timeout]);
+  await carregarAssinatura();
   document.getElementById('login-screen').style.display='none';
   document.getElementById('login-screen').style.visibility='hidden';
   document.getElementById('app-screen').style.display='block';
@@ -1676,8 +1699,9 @@ function renderArena(){
     {l:'Checks semana',v:`${total}/${maxP}`,c:'cg',i:'✅'},{l:'Média diária',v:avg+'%',c:'cb',i:'📊'},
     {l:'XP da semana',v:'+'+xpW,c:'ca',i:'⚡'},{l:'Melhor dia',v:best.n>0?DIAS[wkD.indexOf(best.dt)]:'—',c:'cp',i:'🏆'},
   ].map(s=>`<div class="sc ${s.c}"><div class="sc-lbl">${s.l}</div><div class="sc-val">${s.v}</div><div class="sc-icon">${s.i}</div></div>`).join('');
-  document.getElementById('desafios-lista').innerHTML=DESAFIOS.map(d=>{
+  document.getElementById('desafios-lista').innerHTML=DESAFIOS.map((d,di)=>{
     const c=COR[d.cor]||COR.green;
+    const bloqueado=!souPro()&&di>=2;
     const dOk=wkD.map((dt,i)=>{
       const day=S.dias[dt];if(!day)return false;
       const score=S.habitos.filter(h=>day.done[h.id]).length/Math.max(S.habitos.length,1);
@@ -1689,6 +1713,12 @@ function renderArena(){
     });
     const prog=d.id==='d2'?wkC.filter(Boolean).length:dOk.filter(Boolean).length;
     const max=d.id==='d2'?4:7;
+    if(bloqueado){
+      return `<div class="dc-card" style="border-color:${c.f}22;opacity:.5;cursor:pointer" onclick="abrirUpsell('Free libera 2 de 5 desafios da Arena Semanal. Assine o Pro pra destravar todos 💎')">
+        <div class="dc-head"><div class="dc-title" style="color:${c.t}">🔒 ${d.nome}</div><div class="dc-prize">${d.prize}</div></div>
+        <div class="dc-desc">Exclusivo Pro</div>
+      </div>`;
+    }
     return `<div class="dc-card" style="border-color:${c.f}22">
       <div class="dc-head"><div class="dc-title" style="color:${c.t}">${d.nome}</div><div class="dc-prize">${d.prize}</div></div>
       <div class="dc-desc">${d.desc}</div>
@@ -1710,13 +1740,18 @@ function renderArena(){
 // STATS
 function renderStats(){
   const today=new Date();
-  const d14=Array.from({length:14},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()-(13-i));return d.toISOString().slice(0,10);});
+  const diasStats=souPro()?14:7;
+  const d14=Array.from({length:diasStats},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()-(diasStats-1-i));return d.toISOString().slice(0,10);});
   const xpV=d14.map(dt=>S.dias[dt]?.xp||0);const mxXP=Math.max(...xpV,1);
   document.getElementById('chart-xp').innerHTML=`<div class="chart-bars">${d14.map((dt,i)=>{const v=xpV[i],h=Math.max(3,Math.round(v/mxXP*90)),isT=dt===dk();return `<div class="chart-col"><div class="cbar-val">${v||''}</div><div class="cbar" style="height:${h}px;background:${isT?'var(--amber)':v>0?'var(--amber-bg)':'var(--bg4)'};border:1px solid ${isT?'var(--amber)44':v>0?'var(--amber)22':'var(--border)'}"></div><div class="cbar-lbl">${new Date(dt+'T12:00').getDate()}</div></div>`;}).join('')}</div>`;
   const habV=d14.map(dt=>S.dias[dt]?S.habitos.filter(h=>S.dias[dt].done[h.id]).length:0);const mxH=Math.max(...habV,S.habitos.length,1);
   document.getElementById('chart-hab').innerHTML=`<div class="chart-bars">${d14.map((dt,i)=>{const v=habV[i],h=Math.max(3,Math.round(v/mxH*90)),isT=dt===dk();return `<div class="chart-col"><div class="cbar-val">${v||''}</div><div class="cbar" style="height:${h}px;background:${isT?'var(--green)':v>0?'var(--green-bg)':'var(--bg4)'};border:1px solid ${isT?'var(--green)44':v>0?'var(--green)22':'var(--border)'}"></div><div class="cbar-lbl">${new Date(dt+'T12:00').getDate()}</div></div>`;}).join('')}</div>`;
-  const d60=Array.from({length:60},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()-(59-i));return d.toISOString().slice(0,10);});
-  document.getElementById('heatmap-wrap').innerHTML=`<div class="heatmap">${d60.map(dt=>{const day=S.dias[dt];const done=day?S.habitos.filter(h=>day.done[h.id]).length:0;const op=S.habitos.length?done/S.habitos.length:0;const isT=dt===dk();return `<div class="hm-cell" style="background:${op>0?`rgba(0,255,136,${Math.max(0.12,op*0.85)})`:'var(--bg3)'};border:1px solid ${isT?'var(--amber)':op>0?'var(--green)22':'var(--border)'}" title="${dt}: ${done}/${S.habitos.length}"></div>`;}).join('')}</div>`;
+  if(souPro()){
+    const d60=Array.from({length:60},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()-(59-i));return d.toISOString().slice(0,10);});
+    document.getElementById('heatmap-wrap').innerHTML=`<div class="heatmap">${d60.map(dt=>{const day=S.dias[dt];const done=day?S.habitos.filter(h=>day.done[h.id]).length:0;const op=S.habitos.length?done/S.habitos.length:0;const isT=dt===dk();return `<div class="hm-cell" style="background:${op>0?`rgba(0,255,136,${Math.max(0.12,op*0.85)})`:'var(--bg3)'};border:1px solid ${isT?'var(--amber)':op>0?'var(--green)22':'var(--border)'}" title="${dt}: ${done}/${S.habitos.length}"></div>`;}).join('')}</div>`;
+  }else{
+    document.getElementById('heatmap-wrap').innerHTML=`<div class="empty" style="cursor:pointer" onclick="abrirUpsell('Heatmap de 60 dias é exclusivo Pro. Free mostra os últimos 7 dias 💎')">🔒 Heatmap de 60 dias — exclusivo Pro. <b>Assine o Pro</b> pra ver.</div>`;
+  }
   const habS=[...S.habitos].sort((a,b)=>(S.hc[b.id]||0)-(S.hc[a.id]||0));const mxC=S.hc[habS[0]?.id]||1;
   document.getElementById('rank-hab').innerHTML=habS.map((h,i)=>{const c=COR[h.cor]||COR.green,cnt=S.hc[h.id]||0;return `<div class="rank-item"><div class="rank-pos ${['rp1','rp2','rp3'][i]||''}">${i+1}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${h.icon} ${h.nome}</span><span style="color:${c.t};font-family:var(--mono)">${cnt}x</span></div><div class="pb"><div class="pf" style="width:${mxC?Math.round(cnt/mxC*100):0}%;background:${c.f}"></div></div></div></div>`;}).join('');
   const qtyD={};Object.values(S.dias).forEach(day=>Object.entries(day.qty||{}).forEach(([id,v])=>{if(v&&parseFloat(v)>0)qtyD[id]=(qtyD[id]||0)+parseFloat(v);}));
@@ -1758,8 +1793,8 @@ function filterMetas(f,btn){S.metaFilter=f;document.querySelectorAll('#mf-row .b
 function updMeta(id,v){const m=S.metas.find(x=>x.id===id);if(m){m.atual=Math.round((parseInt(v)/100)*m.total*10)/10;sv();renderMetas();}}
 function delMeta(id){S.metas=S.metas.filter(m=>m.id!==id);sv();renderMetas();}
 let mid=300;
-function saveMeta(){const nome=document.getElementById('mt-nome').value.trim();if(!nome)return;S.metas.push({id:++mid,cat:document.getElementById('mt-cat').value,icon:document.getElementById('mt-icon').value||'🎯',nome,atual:parseFloat(document.getElementById('mt-atual').value)||0,total:parseFloat(document.getElementById('mt-total').value)||100,unidade:document.getElementById('mt-unidade').value||'%',desc:document.getElementById('mt-desc').value,cor:document.getElementById('mt-cor').value});['mt-nome','mt-icon','mt-desc'].forEach(i=>document.getElementById(i).value='');closeOv('ov-mt');sv();renderMetas();}
-function saveHabito(){const nome=document.getElementById('hb-nome').value.trim();if(!nome)return;S.habitos.push({id:'hb_'+Date.now(),icon:document.getElementById('hb-icon').value||'⭐',nome,cat:document.getElementById('hb-cat').value,xp:parseInt(document.getElementById('hb-xp').value)||20,cor:document.getElementById('hb-cor').value,unit:document.getElementById('hb-unit').value});['hb-nome','hb-icon','hb-unit'].forEach(i=>document.getElementById(i).value='');closeOv('ov-hb');sv();renderHoje();}
+function saveMeta(){const nome=document.getElementById('mt-nome').value.trim();if(!nome)return;if(!souPro()&&S.metas.filter(m=>m.atual<m.total).length>=3){closeOv('ov-mt');abrirUpsell('Free permite até 3 metas em andamento. Assine o Pro pra metas ilimitadas 💎');return;}S.metas.push({id:++mid,cat:document.getElementById('mt-cat').value,icon:document.getElementById('mt-icon').value||'🎯',nome,atual:parseFloat(document.getElementById('mt-atual').value)||0,total:parseFloat(document.getElementById('mt-total').value)||100,unidade:document.getElementById('mt-unidade').value||'%',desc:document.getElementById('mt-desc').value,cor:document.getElementById('mt-cor').value});['mt-nome','mt-icon','mt-desc'].forEach(i=>document.getElementById(i).value='');closeOv('ov-mt');sv();renderMetas();}
+function saveHabito(){const nome=document.getElementById('hb-nome').value.trim();if(!nome)return;if(!souPro()&&S.habitos.length>=6){closeOv('ov-hb');abrirUpsell('Free permite até 6 hábitos ativos. Assine o Pro pra hábitos ilimitados 💎');return;}S.habitos.push({id:'hb_'+Date.now(),icon:document.getElementById('hb-icon').value||'⭐',nome,cat:document.getElementById('hb-cat').value,xp:parseInt(document.getElementById('hb-xp').value)||20,cor:document.getElementById('hb-cor').value,unit:document.getElementById('hb-unit').value});['hb-nome','hb-icon','hb-unit'].forEach(i=>document.getElementById(i).value='');closeOv('ov-hb');sv();renderHoje();}
 
 // CONQUISTAS
 function renderCQ(){
@@ -1815,6 +1850,7 @@ function calcPontosSemanais(){
 
 async function syncProfile(){
   if(!sb||!currentUser) return;
+  if(!souPro()) return;
   const lv=getLv(S.totalXP);
   try{
     await sb.from('user_profiles').upsert({
@@ -1833,6 +1869,7 @@ async function syncProfile(){
 
 async function syncWeekly(){
   if(!sb||!currentUser) return;
+  if(!souPro()) return;
   const wk=getWeekKey();
   const pts=calcPontosSemanais();
   const today=new Date();
@@ -1977,6 +2014,13 @@ async function renderCompeticao(){
 
   if(!sb){
     document.getElementById('podio-lista').innerHTML='<div class="empty">Conecte ao Supabase para ver o pódio.</div>';
+    return;
+  }
+
+  if(!souPro()){
+    document.getElementById('podio-lista').innerHTML=`<div class="empty" style="cursor:pointer" onclick="abrirUpsell('Competição Semanal completa é exclusiva do Pro. Assine pra competir pelo pódio 💎')">🔒 Competição Semanal é exclusiva do plano Pro.<br><b>Assine o Pro</b> pra disputar o pódio.</div>`;
+    const posEl=document.getElementById('minha-posicao-semanal');
+    if(posEl)posEl.innerHTML='';
     return;
   }
 
@@ -2486,13 +2530,13 @@ function renderEstudosConteudo(){
     <div class="card mb20">
       <div class="stitle">🤖 IA Coach de Estudos</div>
       <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Análise inteligente do seu desempenho com sugestões personalizadas.</p>
-      <div class="g2" style="margin-bottom:14px">
+      ${souPro()?`<div class="g2" style="margin-bottom:14px">
         <button class="btn-primary" onclick="iaEstudos('analise')">📊 Analisar meu desempenho</button>
         <button class="btn-primary" onclick="iaEstudos('hoje')">📅 O que estudar hoje?</button>
         <button class="btn-primary" onclick="iaEstudos('fraquezas')">⚠️ Onde estou errando?</button>
         <button class="btn-primary" onclick="iaEstudos('plano')">🗓 Criar plano semanal</button>
       </div>
-      <div id="ia-estudos-box" class="ia-box" style="display:none"></div>
+      <div id="ia-estudos-box" class="ia-box" style="display:none"></div>`:`<div class="empty" style="cursor:pointer" onclick="abrirUpsell('IA Coach é exclusivo do plano Pro. Assine pra desbloquear 💎')">🔒 IA Coach é exclusivo Pro. <b>Assine o Pro</b> pra desbloquear.</div>`}
     </div>`;
   }
 }
@@ -2606,6 +2650,10 @@ function marcarRevisado(id){
 }
 
 function addDisc(){
+  if(!souPro()&&(S.estudos?.disciplinas||[]).length>=3){
+    abrirUpsell('Free permite até 3 disciplinas. Assine o Pro pra disciplinas ilimitadas + IA Coach 💎');
+    return;
+  }
   const nomes=['Nova Disciplina','Física','Química','História','Geografia','Biologia','Filosofia','Sociologia'];
   const emojis=['📖','⚡','🧪','🏛','🌍','🧬','💭','👥'];
   const cores=['#4488ff','#ff6688','#00cc88','#aa66ff','#ffaa00','#00cccc','#ff8844','#88aaff'];
@@ -2627,6 +2675,10 @@ function delDisc(id){
 }
 
 async function iaEstudos(tipo){
+  if(!souPro()){
+    abrirUpsell('IA Coach é exclusivo do plano Pro. Assine pra desbloquear 💎');
+    return;
+  }
   const box=document.getElementById('ia-estudos-box');
   if(!box)return;
   box.style.display='block';
@@ -2714,7 +2766,7 @@ Crie um cronograma de segunda a sexta com disciplinas, temas e duração. Priori
 // PLANOS
 const PLANO_PRECOS={mensal:{val:'R$29',sub:'/mês',info:'ou R$197/ano — economize 43%'},anual:{val:'R$197',sub:'/ano',info:'equivale a R$16,42/mês'}};
 function renderPlanos(){
-  const plano=S.plano||'free';
+  const plano=MEU_PLANO||'free';
   const wrap=document.getElementById('plano-atual-wrap');
   if(wrap) wrap.innerHTML=`<div class="plano-atual">Plano atual: <b>${plano==='pro'?'PRO 💎':'FREE'}</b></div>`;
   const btnFree=document.getElementById('btn-plan-free'),btnPro=document.getElementById('btn-plan-pro');
@@ -2726,16 +2778,53 @@ function renderPlanos(){
     if(btnPro){btnPro.textContent='⚡ Assinar Pro';btnPro.disabled=false;}
   }
 }
+let PLANO_SEL='mensal';
 function planoToggle(mode,btn){
+  PLANO_SEL=mode;
   document.querySelectorAll('#btn-tog-mensal,#btn-tog-anual').forEach(b=>{b.style.borderColor='';b.style.color='';});
   btn.style.borderColor='var(--green)';btn.style.color='var(--green)';
   const p=PLANO_PRECOS[mode];
   document.getElementById('pro-price').innerHTML=`${p.val}<small>${p.sub}</small>`;
   document.getElementById('pro-price-sub').textContent=p.info;
 }
-function upgradeToPro(){
-  // ⚠️ Cobrança ainda não integrada (Stripe/Mercado Pago pendente de decisão).
-  toast('Assinaturas chegando em breve! Entramos em contato assim que abrir 🚀','tcq','💎');
+async function upgradeToPro(){
+  if(!currentUser||currentUser.id==='local'){
+    toast('Crie uma conta pra assinar o Pro','terr','⚠️');
+    return;
+  }
+  const btnPro=document.getElementById('btn-plan-pro');
+  if(btnPro){btnPro.disabled=true;btnPro.textContent='Gerando checkout...';}
+  try{
+    const res=await fetch('/api/criar-assinatura',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:currentUser.id,email:currentUser.email,ciclo:PLANO_SEL})
+    });
+    const data=await res.json();
+    if(!res.ok||!data.init_point) throw new Error(data.error||'Checkout indisponível');
+    window.location.href=data.init_point;
+  }catch(e){
+    console.error('upgradeToPro error:',e);
+    toast('Checkout indisponível no momento. Tente novamente em instantes.','terr','⚠️');
+    if(btnPro){btnPro.disabled=false;btnPro.textContent='⚡ Assinar Pro';}
+  }
+}
+async function cancelarAssinatura(){
+  if(!confirm('Cancelar sua assinatura Pro? Você perde os recursos Pro imediatamente.'))return;
+  try{
+    const{data:{session}}=await sb.auth.getSession();
+    const res=await fetch('/api/cancelar-assinatura',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:`Bearer ${session?.access_token||''}`},
+    });
+    if(!res.ok) throw new Error('Falha ao cancelar');
+    toast('Assinatura cancelada. Você voltou pro plano Free.','','✅');
+    await carregarAssinatura();
+    renderPlanos();
+  }catch(e){
+    console.error('cancelarAssinatura error:',e);
+    toast('Não foi possível cancelar agora. Tente novamente.','terr','⚠️');
+  }
 }
 
 // NAV
