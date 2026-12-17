@@ -41,7 +41,7 @@ module.exports = async function handler(req, res) {
     const type = req.body?.type || req.query.type;
     const dataIdRaw = req.body?.data?.id || req.query['data.id'];
     const MP_TOKEN = process.env.MP_ACCESS_TOKEN;
-    let preapprovalId = type === 'preapproval' ? dataIdRaw : null;
+    let preapprovalId = (type === 'preapproval' || type === 'subscription_preapproval') ? dataIdRaw : null;
 
     // Cobrança recorrente aprovada: o aviso traz o id do pagamento autorizado;
     // buscamos a assinatura dele e renovamos a validade do Pro.
