@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>VIDA — O Jogo da Disciplina</title>
-<meta name="description" content="VIDA — O Jogo da Disciplina. Transforme seus hábitos em jogo: XP, níveis, streak e ranking semanal. Grátis pra começar."/>
+<title>RITOX — O Jogo da Disciplina</title>
+<meta name="description" content="RITOX — O Jogo da Disciplina. Transforme seus hábitos em jogo: XP, níveis, streak e ranking semanal. Grátis pra começar."/>
 <meta name="theme-color" content="#0a0a0a"/>
 <meta property="og:type" content="website"/>
-<meta property="og:site_name" content="VIDA — O Jogo da Disciplina"/>
-<meta property="og:title" content="VIDA — Sua rotina vira um jogo"/>
+<meta property="og:site_name" content="RITOX — O Jogo da Disciplina"/>
+<meta property="og:title" content="RITOX — Sua rotina vira um jogo"/>
 <meta property="og:description" content="Marque seus hábitos, ganhe XP, segure o streak e dispute o ranking semanal. Grátis pra começar."/>
 <meta property="og:url" content="https://projeto-vida-ten.vercel.app/"/>
 <meta property="og:image" content="https://projeto-vida-ten.vercel.app/og.png"/>
 <meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230a0a0a'/><text x='32' y='46' font-size='40' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%23ff4d00'>V</text></svg>"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230a0a0a'/><path d='M7 7 H45 L57 19 V57 H7 Z' fill='none' stroke='%23ff4d00' stroke-width='7'/><path d='M21 21 L43 43 M43 21 L21 43' stroke='%23ff4d00' stroke-width='8' stroke-linecap='square'/></svg>"/>
+<link rel="apple-touch-icon" href="/icon-512.png"/>
 <script>try{if(/access_token|refresh_token|code=/.test(location.hash+location.search)||Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))document.documentElement.classList.add('has-session');}catch(e){}</script>
 <!-- version:14048c74 build:1779737019 -->
 <meta name="site-url" content="https://projeto-vida-ten.vercel.app"/>
@@ -508,6 +509,7 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(circle,
 #landing-screen{display:block;min-height:100vh;position:relative;z-index:1}
 html.has-session #landing-screen{display:none}
 #login-screen{display:none}
+.bx{color:var(--green)}
 .lp-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .lp-top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:2px solid var(--border3)}
 .lp-top .lp-wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
@@ -709,7 +711,7 @@ html.has-session #landing-screen{display:none}
 <!-- ======= LANDING (antes do login) ======= -->
 <div id="landing-screen">
   <header class="lp-top"><div class="lp-wrap">
-    <div class="lp-logo">VIDA<small>O JOGO DA DISCIPLINA</small></div>
+    <div class="lp-logo">RITO<span class="bx">X</span><small>O JOGO DA DISCIPLINA</small></div>
     <button class="lp-btn lp-btn-ghost lp-btn-sm" onclick="abrirAuth('login')">Entrar</button>
   </div></header>
 
@@ -782,10 +784,10 @@ html.has-session #landing-screen{display:none}
   </div></section>
 
   <section class="lp-final"><div class="lp-wrap">
-    <h2 class="lp-h2">Hoje é o <em>dia 1.</em></h2>
+    <h2 class="lp-h2">Todo dia é <em>um rito.</em></h2>
     <p class="lp-lead" style="margin:0 auto">Leva menos de 1 minuto pra criar a conta e marcar sua primeira missão.</p>
     <div class="lp-ctas"><button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Criar minha conta grátis →</button></div>
-    <div class="lp-foot">VIDA — O Jogo da Disciplina · <a href="https://instagram.com/jogovida.app" target="_blank" rel="noopener">@jogovida.app</a></div>
+    <div class="lp-foot">RITOX — O Jogo da Disciplina · Todo dia é um rito · <a href="https://instagram.com/jogovida.app" target="_blank" rel="noopener">@jogovida.app</a></div>
   </div></section>
 
   <div class="lp-sticky" id="lp-sticky"><button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Começar grátis →</button></div>
@@ -796,7 +798,7 @@ html.has-session #landing-screen{display:none}
   <div class="login-box">
     <button class="login-back" onclick="voltarLanding()">← voltar</button>
     <div class="login-logo">
-      <div class="login-logo-text">VIDA</div>
+      <div class="login-logo-text">RITO<span class="bx">X</span></div>
       <div class="login-logo-sub">O Jogo da Disciplina</div>
     </div>
     <div class="login-card">
@@ -846,7 +848,7 @@ html.has-session #landing-screen{display:none}
 <div id="app-screen">
 <!-- ======= NAV MOBILE ======= -->
 <div class="m-top">
-  <div class="lg">VIDA</div>
+  <div class="lg">RITO<span class="bx">X</span></div>
   <div class="lv" id="m-lv">LV 1</div>
   <div class="xpw"><div class="xpb"><i id="m-xp"></i></div><div class="xpt" id="m-xpt">0 XP</div></div>
   <div class="stk" id="m-stk">🔥 0</div>
@@ -883,7 +885,7 @@ html.has-session #landing-screen{display:none}
 <div class="app">
 <aside class="sidebar">
   <div class="sidebar-logo">
-    <div class="logo-text">VIDA</div>
+    <div class="logo-text">RITO<span class="bx">X</span></div>
     <div class="logo-sub">O Jogo da Disciplina</div>
   </div>
   <div class="avatar-section">
