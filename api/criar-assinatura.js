@@ -21,8 +21,8 @@ module.exports = async function handler(req, res) {
 
     const SITE_URL = process.env.SITE_URL || 'https://projeto-vida-ten.vercel.app';
     const plano = ciclo === 'anual'
-      ? { reason: 'VIDA Pro — Anual', transaction_amount: 197, frequency: 12 }
-      : { reason: 'VIDA Pro — Mensal', transaction_amount: 29, frequency: 1 };
+      ? { reason: 'RITOX Pro — Anual', transaction_amount: 197, frequency: 12 }
+      : { reason: 'RITOX Pro — Mensal', transaction_amount: 29, frequency: 1 };
 
     // Nome exibido na fatura do cartão do assinante (máx. 13 caracteres —
     // limite documentado pela API do Mercado Pago). Ajustável via env var
@@ -31,7 +31,7 @@ module.exports = async function handler(req, res) {
     // (/checkout/preferences); pra Assinaturas (preapproval) não há
     // confirmação oficial de suporte, mas mandamos mesmo assim — se o MP
     // ignorar, não quebra nada.
-    const statementDescriptor = (process.env.MP_STATEMENT_DESCRIPTOR || 'JOGO DA VIDA').slice(0, 13);
+    const statementDescriptor = (process.env.MP_STATEMENT_DESCRIPTOR || 'RITOX').slice(0, 13);
 
     const body = {
       reason: plano.reason,
