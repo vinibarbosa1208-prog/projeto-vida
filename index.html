@@ -4,6 +4,18 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>VIDA — O Jogo da Disciplina</title>
+<meta name="description" content="VIDA — O Jogo da Disciplina. Transforme seus hábitos em jogo: XP, níveis, streak e ranking semanal. Grátis pra começar."/>
+<meta name="theme-color" content="#0a0a0a"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="VIDA — O Jogo da Disciplina"/>
+<meta property="og:title" content="VIDA — Sua rotina vira um jogo"/>
+<meta property="og:description" content="Marque seus hábitos, ganhe XP, segure o streak e dispute o ranking semanal. Grátis pra começar."/>
+<meta property="og:url" content="https://projeto-vida-ten.vercel.app/"/>
+<meta property="og:image" content="https://projeto-vida-ten.vercel.app/og.png"/>
+<meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230a0a0a'/><text x='32' y='46' font-size='40' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%23ff4d00'>V</text></svg>"/>
+<script>try{if(/access_token|refresh_token|code=/.test(location.hash+location.search)||Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))document.documentElement.classList.add('has-session');}catch(e){}</script>
 <!-- version:14048c74 build:1779737019 -->
 <meta name="site-url" content="https://projeto-vida-ten.vercel.app"/>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Archivo+Black&display=swap" rel="stylesheet"/>
@@ -491,6 +503,141 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(circle,
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:var(--r)}
 @media(max-width:800px){.app{grid-template-columns:1fr}.sidebar{display:none}.main{padding:16px}.g2,.g3,.g4{grid-template-columns:1fr}.cq-grid{grid-template-columns:1fr 1fr}.plan-grid{grid-template-columns:1fr}}
+
+/* ======= LANDING (pré-login) ======= */
+#landing-screen{display:block;min-height:100vh;position:relative;z-index:1}
+html.has-session #landing-screen{display:none}
+#login-screen{display:none}
+.lp-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.lp-top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:2px solid var(--border3)}
+.lp-top .lp-wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.lp-logo{font-family:var(--disp);font-size:22px;letter-spacing:.5px;line-height:1}
+.lp-logo small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:1.8px;color:var(--green);font-weight:700;margin-top:4px}
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font);font-weight:700;font-size:16px;cursor:pointer;border:2px solid var(--text);border-radius:0;padding:15px 22px;text-decoration:none;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.lp-btn-main{background:var(--green);color:#000;box-shadow:4px 4px 0 var(--text)}
+.lp-btn-main:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--text)}
+.lp-btn-ghost{background:transparent;color:var(--text);border-color:var(--border3)}
+.lp-btn-sm{padding:8px 14px;font-size:13px;box-shadow:none;border-width:2px}
+.lp-tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);border:1.5px solid var(--green);padding:4px 10px}
+.lp-hero{padding-top:36px;padding-bottom:48px;display:grid;gap:36px}
+.lp-h1{font-family:var(--disp);font-size:clamp(38px,10.5vw,72px);line-height:.98;letter-spacing:-.5px;margin:18px 0 18px;text-transform:uppercase}
+.lp-h1 em{font-style:normal;color:var(--green)}
+.lp-lead{font-size:17px;color:var(--text2);line-height:1.55;max-width:520px}
+.lp-lead b{color:var(--text);font-weight:600}
+.lp-ctas{display:flex;flex-direction:column;gap:12px;margin-top:26px;max-width:420px}
+.lp-micro{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.5px;margin-top:4px}
+/* mock do app */
+.lp-phone{background:var(--bg2);border:3px solid var(--text);clip-path:var(--cut);padding:18px;max-width:380px;width:100%;margin:0 auto;box-shadow:8px 8px 0 var(--green)}
+.lp-ph-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.lp-ph-title{font-family:var(--disp);font-size:18px;text-transform:uppercase}
+.lp-ph-streak{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--amber)}
+.lp-ph-xp{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--text2);margin-bottom:5px}
+.lp-ph-bar{height:8px;background:var(--bg4);border:1px solid var(--border2);margin-bottom:14px}
+.lp-ph-bar i{display:block;height:100%;width:72%;background:var(--green)}
+.lp-task{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1.5px solid var(--border2);margin-bottom:8px;background:var(--bg3);cursor:pointer;user-select:none;transition:border-color .15s}
+.lp-task .ck{width:22px;height:22px;border:2px solid var(--border3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#000}
+.lp-task.done{border-color:var(--green)}
+.lp-task.done .ck{background:var(--green);border-color:var(--green)}
+.lp-task.done .nm{color:var(--text2);text-decoration:line-through}
+.lp-task .nm{flex:1;font-size:14px;font-weight:500}
+.lp-task .xp{font-family:var(--mono);font-size:11px;color:var(--green);font-weight:700}
+.lp-ph-hint{font-family:var(--mono);font-size:10px;color:var(--text3);text-align:center;margin-top:10px;letter-spacing:.5px}
+/* seções */
+.lp-sec{padding:52px 0;border-top:2px solid var(--border)}
+.lp-h2{font-family:var(--disp);font-size:clamp(28px,7.5vw,44px);line-height:1.02;text-transform:uppercase;margin:14px 0 26px}
+.lp-h2 em{font-style:normal;color:var(--green)}
+.lp-steps{display:grid;gap:14px}
+.lp-step{display:flex;gap:16px;align-items:flex-start;padding:18px;border:2px solid var(--border3);background:var(--bg2)}
+.lp-step .n{font-family:var(--disp);font-size:34px;line-height:1;color:var(--green);min-width:42px}
+.lp-step h3{font-size:17px;font-weight:700;margin-bottom:4px}
+.lp-step p{font-size:14px;color:var(--text2);line-height:1.5}
+.lp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lp-feat{padding:16px;border:2px solid var(--border2);background:var(--bg2);clip-path:var(--cut)}
+.lp-feat .ic{font-size:24px;margin-bottom:8px}
+.lp-feat h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.lp-feat p{font-size:13px;color:var(--text2);line-height:1.45}
+.lp-for{display:grid;gap:10px}
+.lp-for div{padding:14px 16px;border-left:4px solid var(--green);background:var(--bg2);font-size:15px}
+.lp-for b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:3px}
+.lp-plans{display:grid;gap:14px}
+.lp-plan{padding:22px;border:2px solid var(--border3);background:var(--bg2)}
+.lp-plan.pro{border-color:var(--green)}
+.lp-plan h3{font-family:var(--disp);font-size:22px;text-transform:uppercase}
+.lp-plan .pr{font-family:var(--mono);font-size:13px;color:var(--text2);margin:4px 0 14px}
+.lp-plan ul{list-style:none;display:grid;gap:7px}
+.lp-plan li{font-size:14px;padding-left:22px;position:relative}
+.lp-plan li::before{content:'■';position:absolute;left:0;color:var(--green);font-size:10px;top:4px}
+.lp-final{padding:56px 0 120px;text-align:center;border-top:2px solid var(--border)}
+.lp-final .lp-ctas{margin:26px auto 0}
+.lp-foot{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:34px;letter-spacing:.5px}
+.lp-foot a{color:var(--text2)}
+.lp-sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--border3);transform:translateY(110%);transition:transform .25s}
+.lp-sticky.on{transform:none}
+.lp-sticky .lp-btn{width:100%}
+.login-back{display:block;margin:0 auto 18px;background:none;border:none;color:var(--text2);font-family:var(--mono);font-size:12px;letter-spacing:.5px;cursor:pointer}
+@media(min-width:860px){
+  .lp-hero{grid-template-columns:1.15fr .85fr;align-items:center;padding-top:72px;padding-bottom:72px}
+  .lp-ctas{flex-direction:row}
+  .lp-steps{grid-template-columns:repeat(3,1fr)}
+  .lp-grid{grid-template-columns:repeat(3,1fr)}
+  .lp-for{grid-template-columns:repeat(3,1fr)}
+  .lp-plans{grid-template-columns:1fr 1fr}
+  .lp-sticky{display:none}
+}
+
+/* ======= NAVEGAÇÃO MOBILE DO APP ======= */
+.m-top,.m-nav,.m-sheet,.m-dim{display:none}
+@media(max-width:800px){
+  .main{padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
+  .m-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:2px solid var(--border3);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+  .m-top .lg{font-family:var(--disp);font-size:18px}
+  .m-top .lv{font-family:var(--mono);font-size:11px;font-weight:700;border:1.5px solid var(--green);color:var(--green);padding:2px 7px;white-space:nowrap}
+  .m-top .xpw{flex:1;min-width:40px}
+  .m-top .xpb{height:6px;background:var(--bg4);border:1px solid var(--border2)}
+  .m-top .xpb i{display:block;height:100%;background:var(--amber);width:0;transition:width .5s}
+  .m-top .xpt{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:3px;text-align:right}
+  .m-top .stk{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--amber);white-space:nowrap}
+  .m-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--bg2);border-top:3px solid var(--border3);padding-bottom:env(safe-area-inset-bottom)}
+  .m-nav button{background:none;border:none;color:var(--text3);font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;padding:9px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-top:3px solid transparent;margin-top:-3px}
+  .m-nav button span{font-size:20px;filter:grayscale(1);opacity:.7}
+  .m-nav button.on{color:var(--text);border-top-color:var(--green)}
+  .m-nav button.on span{filter:none;opacity:1}
+  .m-dim{position:fixed;inset:0;background:#000b;z-index:85}
+  .m-dim.on{display:block}
+  .m-sheet{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--bg2);border-top:3px solid var(--text);max-height:82vh;overflow-y:auto;padding:16px 14px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s;display:block}
+  .m-sheet.on{transform:none}
+  .m-sheet h4{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin:14px 2px 8px}
+  .m-sheet h4:first-child{margin-top:0}
+  .m-sheet .gr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .m-sheet .it{display:flex;align-items:center;gap:10px;padding:13px 12px;background:var(--bg3);border:1.5px solid var(--border2);color:var(--text);font-family:var(--font);font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+  .m-sheet .it.on{border-color:var(--green)}
+  .m-sheet .it.pro{border-color:var(--green);background:var(--green-bg)}
+  .m-sheet .out{width:100%;margin-top:16px;padding:12px;background:none;border:1.5px solid var(--border3);color:var(--text2);font-family:var(--mono);font-size:12px;cursor:pointer}
+  .m-sheet .who{font-size:12px;color:var(--text3);text-align:center;margin-top:10px;font-family:var(--mono)}
+  #toasts{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));right:12px;left:12px;align-items:center}
+}
+
+#boot{display:none}html.has-session #boot{display:flex;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-family:var(--mono);font-size:12px;color:var(--text2)}
+.starter{border:3px solid var(--green);background:var(--bg2);padding:18px;margin-bottom:20px;clip-path:var(--cut)}
+.st-tag{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--green);font-weight:700}
+.st-h{font-family:var(--disp);font-size:22px;line-height:1.1;text-transform:uppercase;margin:8px 0 6px}
+.st-p{font-size:13px;color:var(--text2);margin-bottom:14px}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.st-chip{padding:10px 12px;border:1.5px solid var(--border3);background:var(--bg3);color:var(--text);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.st-chip.on{border-color:var(--green);background:var(--green);color:#000}
+.st-go{width:100%}
+@media(max-width:800px){
+  #page-hoje.active{display:flex;flex-direction:column}
+  #page-hoje>:nth-child(1){order:0}#page-hoje>:nth-child(2){order:1}
+  #page-hoje>:nth-child(5){order:2}#page-hoje>:nth-child(6){order:3}
+  #page-hoje>:nth-child(3){order:4}#page-hoje>:nth-child(4){order:5}
+  #page-hoje .g4{grid-template-columns:1fr 1fr;gap:8px}
+  #page-hoje .g4 .sc{padding:12px 14px}
+  #page-hoje .g4 .sc-val{font-size:26px}
+  #page-hoje .g4 .sc-icon{font-size:20px;top:10px;right:10px}
+  #page-hoje .ph{margin-bottom:14px}
+}
+.st-own{display:block;width:100%;margin-top:10px;background:none;border:none;color:var(--text2);font-family:var(--mono);font-size:12px;padding:8px;cursor:pointer;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -558,9 +705,96 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(circle,
   </div>
 </div>
 
+<div id="boot"><div class="spinner"></div>Carregando seu jogo...</div>
+<!-- ======= LANDING (antes do login) ======= -->
+<div id="landing-screen">
+  <header class="lp-top"><div class="lp-wrap">
+    <div class="lp-logo">VIDA<small>O JOGO DA DISCIPLINA</small></div>
+    <button class="lp-btn lp-btn-ghost lp-btn-sm" onclick="abrirAuth('login')">Entrar</button>
+  </div></header>
+
+  <section class="lp-wrap lp-hero">
+    <div>
+      <span class="lp-tag">Hábitos · XP · Ranking</span>
+      <h1 class="lp-h1">Sua rotina vira <em>um jogo.</em></h1>
+      <p class="lp-lead">Marque seus hábitos, ganhe <b>XP</b>, segure o <b>streak</b> e suba de nível. Pra quem cansou de recomeçar toda segunda.</p>
+      <div class="lp-ctas">
+        <button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Começar grátis →</button>
+        <button class="lp-btn lp-btn-ghost" onclick="abrirAuth('login')">Já tenho conta</button>
+      </div>
+      <div class="lp-micro">GRÁTIS · SEM CARTÃO · FUNCIONA NO CELULAR</div>
+    </div>
+
+    <div class="lp-phone" aria-label="Exemplo das Missões do Dia">
+      <div class="lp-ph-head"><div class="lp-ph-title">Missões do dia</div><div class="lp-ph-streak">🔥 12 dias</div></div>
+      <div class="lp-ph-xp"><span>NÍVEL 4 · ESTRATEGISTA</span><span id="lp-xp">1.440 XP</span></div>
+      <div class="lp-ph-bar"><i id="lp-bar"></i></div>
+      <div class="lp-task done" onclick="lpTask(this)"><div class="ck">✓</div><div class="nm">Treino</div><div class="xp">+40</div></div>
+      <div class="lp-task done" onclick="lpTask(this)"><div class="ck">✓</div><div class="nm">Estudar 2h</div><div class="xp">+50</div></div>
+      <div class="lp-task" onclick="lpTask(this)"><div class="ck"></div><div class="nm">Ler 20 páginas</div><div class="xp">+30</div></div>
+      <div class="lp-task" onclick="lpTask(this)"><div class="ck"></div><div class="nm">Dormir antes da 0h</div><div class="xp">+20</div></div>
+      <div class="lp-ph-hint">TOCA NAS MISSÕES ↑</div>
+    </div>
+  </section>
+
+  <section class="lp-sec"><div class="lp-wrap">
+    <span class="lp-tag">Como funciona</span>
+    <h2 class="lp-h2">Três passos. <em>Todo dia.</em></h2>
+    <div class="lp-steps">
+      <div class="lp-step"><div class="n">01</div><div><h3>Escolha suas missões</h3><p>Cadastre os hábitos que você quer construir: treino, estudo, leitura, sono, o que for.</p></div></div>
+      <div class="lp-step"><div class="n">02</div><div><h3>Cumpra e ganhe XP</h3><p>Cada missão feita vale pontos. Dia perfeito vale mais. Falhou? O jogo mostra e você retoma no dia seguinte.</p></div></div>
+      <div class="lp-step"><div class="n">03</div><div><h3>Suba de nível</h3><p>Seu personagem evolui, você desbloqueia conquistas e compete no ranking semanal.</p></div></div>
+    </div>
+  </div></section>
+
+  <section class="lp-sec"><div class="lp-wrap">
+    <span class="lp-tag">O que tem dentro</span>
+    <h2 class="lp-h2">Feito pra você <em>não largar</em> na 2ª semana.</h2>
+    <div class="lp-grid">
+      <div class="lp-feat"><div class="ic">⚔️</div><h3>Missões do Dia</h3><p>Seu checklist diário com XP por hábito.</p></div>
+      <div class="lp-feat"><div class="ic">🔥</div><h3>Streak</h3><p>Dias seguidos sem quebrar a corrente.</p></div>
+      <div class="lp-feat"><div class="ic">🏟️</div><h3>Arena Semanal</h3><p>Desafios novos toda semana.</p></div>
+      <div class="lp-feat"><div class="ic">🌍</div><h3>Ranking Global</h3><p>Compare seu ritmo com outros jogadores.</p></div>
+      <div class="lp-feat"><div class="ic">📚</div><h3>Modo Estudos</h3><p>Disciplinas, questões e revisão de erros pra concurso.</p></div>
+      <div class="lp-feat"><div class="ic">📊</div><h3>Estatísticas</h3><p>Seu histórico real: os dias bons e os falhos.</p></div>
+    </div>
+  </div></section>
+
+  <section class="lp-sec"><div class="lp-wrap">
+    <span class="lp-tag">Pra quem é</span>
+    <h2 class="lp-h2">Pra quem tem <em>um objetivo</em> e pouca paciência.</h2>
+    <div class="lp-for">
+      <div><b>Concurseiro</b>Quer estudar todo dia até a prova, sem depender de motivação.</div>
+      <div><b>Quem treina</b>Quer parar de faltar na academia e acompanhar a evolução.</div>
+      <div><b>Quem quer mudar a rotina</b>Ler, dormir melhor, largar um vício, criar disciplina.</div>
+    </div>
+  </div></section>
+
+  <section class="lp-sec"><div class="lp-wrap">
+    <span class="lp-tag">Planos</span>
+    <h2 class="lp-h2">Comece <em>de graça.</em></h2>
+    <div class="lp-plans">
+      <div class="lp-plan"><h3>Free</h3><div class="pr">R$ 0 · pra sempre</div>
+        <ul><li>Até 6 hábitos e 3 metas</li><li>XP, níveis, streak e conquistas</li><li>2 desafios da Arena por semana</li><li>Estatísticas dos últimos 7 dias</li><li>Ver o ranking global</li></ul></div>
+      <div class="lp-plan pro"><h3>Pro</h3><div class="pr">Opcional · quando quiser mais</div>
+        <ul><li>Hábitos e metas ilimitados</li><li>Todos os desafios da Arena</li><li>Estatísticas longas + mapa de 60 dias</li><li>Participar do ranking e da competição semanal</li><li>Estudos com disciplinas ilimitadas</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="lp-final"><div class="lp-wrap">
+    <h2 class="lp-h2">Hoje é o <em>dia 1.</em></h2>
+    <p class="lp-lead" style="margin:0 auto">Leva menos de 1 minuto pra criar a conta e marcar sua primeira missão.</p>
+    <div class="lp-ctas"><button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Criar minha conta grátis →</button></div>
+    <div class="lp-foot">VIDA — O Jogo da Disciplina · <a href="https://instagram.com/jogovida.app" target="_blank" rel="noopener">@jogovida.app</a></div>
+  </div></section>
+
+  <div class="lp-sticky" id="lp-sticky"><button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Começar grátis →</button></div>
+</div>
+
 <!-- ======= LOGIN SCREEN ======= -->
 <div id="login-screen">
   <div class="login-box">
+    <button class="login-back" onclick="voltarLanding()">← voltar</button>
     <div class="login-logo">
       <div class="login-logo-text">VIDA</div>
       <div class="login-logo-sub">O Jogo da Disciplina</div>
@@ -610,6 +844,42 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(circle,
 
 <!-- ======= APP SCREEN ======= -->
 <div id="app-screen">
+<!-- ======= NAV MOBILE ======= -->
+<div class="m-top">
+  <div class="lg">VIDA</div>
+  <div class="lv" id="m-lv">LV 1</div>
+  <div class="xpw"><div class="xpb"><i id="m-xp"></i></div><div class="xpt" id="m-xpt">0 XP</div></div>
+  <div class="stk" id="m-stk">🔥 0</div>
+</div>
+<nav class="m-nav">
+  <button class="on" data-p="hoje" onclick="mGo('hoje')"><span>⚔️</span>Hoje</button>
+  <button data-p="mapa" onclick="mGo('mapa')"><span>🗺️</span>Mapa</button>
+  <button data-p="arena" onclick="mGo('arena')"><span>🏟️</span>Arena</button>
+  <button data-p="stats" onclick="mGo('stats')"><span>📊</span>Stats</button>
+  <button data-p="mais" onclick="mSheet(true)"><span>☰</span>Mais</button>
+</nav>
+<div class="m-dim" id="m-dim" onclick="mSheet(false)"></div>
+<div class="m-sheet" id="m-sheet">
+  <h4>Progresso</h4>
+  <div class="gr">
+    <button class="it" data-p="rpg" onclick="mGo('rpg')">🧬 Status RPG</button>
+    <button class="it" data-p="metas" onclick="mGo('metas')">🎯 Metas</button>
+    <button class="it" data-p="conquistas" onclick="mGo('conquistas')">🏆 Conquistas</button>
+    <button class="it" data-p="caderno" onclick="mGo('caderno')">✍️ Caderno</button>
+    <button class="it" data-p="estudos" onclick="mGo('estudos')">📚 Estudos</button>
+  </div>
+  <h4>Comunidade</h4>
+  <div class="gr">
+    <button class="it" data-p="arena-global" onclick="mGo('arena-global')">🌍 Ranking</button>
+    <button class="it" data-p="competicao" onclick="mGo('competicao')">⚡ Competição</button>
+  </div>
+  <h4>Conta</h4>
+  <div class="gr">
+    <button class="it pro" data-p="planos" onclick="mGo('planos')">💎 Seja Pro</button>
+  </div>
+  <button class="out" onclick="mSheet(false);logout()">↩ Sair da conta</button>
+  <div class="who" id="m-who"></div>
+</div>
 <div class="app">
 <aside class="sidebar">
   <div class="sidebar-logo">
@@ -663,6 +933,14 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(circle,
   <!-- HOJE -->
   <div id="page-hoje" class="page active">
     <div class="ph"><div class="ph-title">⚔️ Missões do Dia</div><div class="ph-sub" id="hoje-sub"></div></div>
+    <div class="starter" id="starter" style="display:none">
+      <div class="st-tag">PRIMEIRA MISSÃO</div>
+      <div class="st-h">Escolha seus hábitos e comece hoje.</div>
+      <div class="st-p">Toca nos que fazem sentido pra você. Dá pra mudar depois.</div>
+      <div class="st-chips" id="st-chips"></div>
+      <button class="lp-btn lp-btn-main st-go" id="st-go" onclick="starterGo()">Começar com 3 hábitos →</button>
+      <button class="st-own" onclick="openOv('ov-hb')">+ Criar um hábito do meu jeito</button>
+    </div>
 
     <!-- CALENDÁRIO RETROATIVO -->
     <div class="card mb20">
@@ -1029,17 +1307,16 @@ window._SB_INIT = function() {
       if(event==='SIGNED_OUT'){
         currentUser=null; S={};
         document.getElementById('app-screen').style.display='none';
-        document.getElementById('login-screen').style.display='flex';
-        document.getElementById('login-screen').style.visibility='visible';
-        showLogin();
+        showLogin(); mostrarLanding();
       }
     });
     // Verificar sessão existente
     sb.auth.getSession().then(({data:{session}}) => {
       if(session?.user && !currentUser) enterApp(session.user);
       else if(!session){
-        // Sem sessão — mostrar login
-        document.getElementById('login-screen').style.display='flex';
+        // Sem sessão — mostrar landing (ou o login, se veio por #entrar)
+        if(location.hash==='#entrar'||location.hash==='#criar-conta') abrirAuth(location.hash==='#entrar'?'login':'register');
+        else mostrarLanding();
       }
     });
   }
@@ -1376,8 +1653,7 @@ async function logout(){
   if(CONFIGURED) await sb.auth.signOut();
   currentUser=null; S={};
   document.getElementById('app-screen').style.display='none';
-  document.getElementById('login-screen').style.display='flex';
-  showLogin();
+  showLogin(); mostrarLanding(); window.scrollTo(0,0);
 }
 
 let MEU_PLANO='free';
@@ -1411,6 +1687,9 @@ async function enterApp(user){
   await carregarAssinatura();
   document.getElementById('login-screen').style.display='none';
   document.getElementById('login-screen').style.visibility='hidden';
+  { const l=document.getElementById('landing-screen'); if(l) l.style.display='none'; }
+  document.documentElement.classList.remove('has-session'); document.getElementById('boot').style.display='none';
+  try{ if(/access_token|code=/.test(location.hash+location.search)||/^#(entrar|criar-conta)$/.test(location.hash)) history.replaceState(null,'',location.pathname); }catch(e){}
   document.getElementById('app-screen').style.display='block';
   document.getElementById('app-screen').style.visibility='visible';
   // set avatar
@@ -2833,6 +3112,104 @@ function goPage(name,btn){document.querySelectorAll('.page').forEach(p=>p.classL
 function openOv(id){document.getElementById(id).classList.add('open');}
 function closeOv(id){document.getElementById(id).classList.remove('open');}
 ['ov-hb','ov-mt'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{if(e.target===document.getElementById(id))closeOv(id);}));
+
+// ======= LANDING + NAV MOBILE =======
+function mostrarLanding(){
+  document.documentElement.classList.remove('has-session');
+  const l=document.getElementById('landing-screen'); if(l) l.style.display='block';
+  document.getElementById('login-screen').style.display='none';
+}
+function abrirAuth(modo){
+  const l=document.getElementById('landing-screen'); if(l) l.style.display='none';
+  const ls=document.getElementById('login-screen');
+  ls.style.display='flex'; ls.style.visibility='visible';
+  hideLoading();
+  if(modo==='register') showRegister(); else showLogin();
+  window.scrollTo(0,0);
+  try{history.replaceState(null,'',modo==='register'?'#criar-conta':'#entrar');}catch(e){}
+}
+function voltarLanding(){ try{history.replaceState(null,'',location.pathname+location.search);}catch(e){} mostrarLanding(); window.scrollTo(0,0); }
+function lpTask(el){
+  el.classList.toggle('done');
+  el.querySelector('.ck').textContent=el.classList.contains('done')?'✓':'';
+  const n=document.querySelectorAll('.lp-task.done').length;
+  const xp=1360+n*40;
+  document.getElementById('lp-xp').textContent=xp.toLocaleString('pt-BR')+' XP';
+  document.getElementById('lp-bar').style.width=Math.min(100,52+n*12)+'%';
+}
+(function(){
+  const st=document.getElementById('lp-sticky');
+  if(!st) return;
+  window.addEventListener('scroll',()=>{
+    const l=document.getElementById('landing-screen');
+    st.classList.toggle('on', l && l.style.display!=='none' && window.scrollY>520);
+  },{passive:true});
+  const h=location.hash;
+  if(!document.documentElement.classList.contains('has-session')){
+    if(h==='#entrar') abrirAuth('login');
+    else if(h==='#criar-conta') abrirAuth('register');
+  }
+})();
+function mGo(name){
+  const sb2=[...document.querySelectorAll('.sidebar .nb')].find(b=>(b.getAttribute('onclick')||'').includes("'"+name+"'"));
+  if(sb2) goPage(name,sb2);
+  document.querySelectorAll('.m-nav button,.m-sheet .it').forEach(b=>b.classList.toggle('on',b.dataset.p===name));
+  if(!['hoje','mapa','arena','stats'].includes(name)){ const m=document.querySelector('.m-nav button[data-p="mais"]'); if(m) m.classList.add('on'); }
+  mSheet(false);
+  window.scrollTo(0,0);
+}
+function mSheet(on){
+  document.getElementById('m-sheet').classList.toggle('on',on);
+  document.getElementById('m-dim').classList.toggle('on',on);
+}
+function mSync(){
+  try{
+    const xp=S.totalXP||0, lv=getLv(xp), next=LEVELS[lv.lvl-1];
+    const pct=next&&lv.lvl<LEVELS.length?Math.round(((xp-next.min)/(next.max-next.min))*100):100;
+    document.getElementById('m-lv').textContent='LV '+lv.lvl;
+    document.getElementById('m-xp').style.width=Math.max(0,Math.min(100,pct))+'%';
+    document.getElementById('m-xpt').textContent=xp.toLocaleString('pt-BR')+' XP · '+lv.cls;
+    document.getElementById('m-stk').textContent='🔥 '+calcStreak();
+    const w=document.getElementById('m-who'); if(w&&currentUser) w.textContent=currentUser.email||'';
+  }catch(e){}
+}
+{ const _rs=renderSidebar; renderSidebar=function(){ _rs(); mSync(); }; }
+
+
+// ======= ONBOARDING: primeiros hábitos =======
+const STARTER=[
+ {icon:'🏋️',nome:'Treinar',cat:'saude',xp:40,cor:'green'},
+ {icon:'📚',nome:'Estudar',cat:'produtividade',xp:50,cor:'blue'},
+ {icon:'📖',nome:'Ler 20 páginas',cat:'mente',xp:30,cor:'purple'},
+ {icon:'💧',nome:'Beber 2L de água',cat:'saude',xp:15,cor:'teal'},
+ {icon:'🧘',nome:'Meditar 10 min',cat:'mente',xp:20,cor:'purple'},
+ {icon:'😴',nome:'Dormir antes da 0h',cat:'disciplina',xp:20,cor:'amber'},
+ {icon:'📵',nome:'1ª hora sem celular',cat:'disciplina',xp:25,cor:'red'},
+ {icon:'🥗',nome:'Comer limpo',cat:'saude',xp:25,cor:'green'},
+];
+let STARTER_SEL=[0,1,2];
+function renderStarter(){
+  const box=document.getElementById('starter'); if(!box) return;
+  const show=!!(S&&Array.isArray(S.habitos)&&S.habitos.length===0);
+  box.style.display=show?'':'none'; if(!show) return;
+  document.getElementById('st-chips').innerHTML=STARTER.map((s,i)=>`<button class="st-chip ${STARTER_SEL.includes(i)?'on':''}" onclick="starterTog(${i})">${s.icon} ${s.nome}</button>`).join('');
+  const n=STARTER_SEL.length, go=document.getElementById('st-go');
+  go.disabled=n===0; go.textContent=n?`Começar com ${n} hábito${n>1?'s':''} →`:'Escolha pelo menos 1';
+}
+function starterTog(i){
+  if(STARTER_SEL.includes(i)) STARTER_SEL=STARTER_SEL.filter(x=>x!==i);
+  else { if(!souPro()&&STARTER_SEL.length>=6){toast('No Free são até 6 hábitos.','terr','🔒');return;} STARTER_SEL.push(i); }
+  renderStarter();
+}
+function starterGo(){
+  if(!STARTER_SEL.length) return;
+  const t=Date.now();
+  STARTER_SEL.slice(0,6).forEach((i,k)=>{const s=STARTER[i];S.habitos.push({id:'hb_'+(t+k),icon:s.icon,nome:s.nome,cat:s.cat,xp:s.xp,cor:s.cor,unit:''});});
+  sv(); renderHoje();
+  toast('Missões criadas. Marque a primeira hoje! 🔥','','⚔️');
+}
+{ const _rh=renderHoje; renderHoje=function(){ _rh(); renderStarter(); }; }
+setTimeout(()=>{ if(!currentUser && document.documentElement.classList.contains('has-session')){ document.getElementById('boot').style.display='none'; mostrarLanding(); } },8000);
 </script>
 </body>
 </html>
