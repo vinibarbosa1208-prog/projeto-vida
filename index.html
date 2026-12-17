@@ -4,12 +4,12 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>RITOX — O Jogo da Disciplina</title>
-<meta name="description" content="RITOX — O Jogo da Disciplina. Transforme seus hábitos em jogo: XP, níveis, streak e ranking semanal. Grátis pra começar."/>
+<meta name="description" content="RITOX — O Jogo da Disciplina. Transforme seus hábitos em jogo: XP, níveis, streak e ranking semanal. R$10/mês, cancele quando quiser."/>
 <meta name="theme-color" content="#0a0a0a"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="RITOX — O Jogo da Disciplina"/>
 <meta property="og:title" content="RITOX — Sua rotina vira um jogo"/>
-<meta property="og:description" content="Marque seus hábitos, ganhe XP, segure o streak e dispute o ranking semanal. Grátis pra começar."/>
+<meta property="og:description" content="Marque seus hábitos, ganhe XP, segure o streak e dispute o ranking semanal. R$10/mês."/>
 <meta property="og:url" content="https://projeto-vida-ten.vercel.app/"/>
 <meta property="og:image" content="https://projeto-vida-ten.vercel.app/og.png"/>
 <meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
@@ -562,6 +562,22 @@ html.has-session #landing-screen{display:none}
 .lp-for{display:grid;gap:10px}
 .lp-for div{padding:14px 16px;border-left:4px solid var(--green);background:var(--bg2);font-size:15px}
 .lp-for b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:3px}
+#paywall-screen{min-height:100vh;position:relative;z-index:2;padding:28px 0 40px}
+.pw-box{max-width:460px}
+.pw-box .lp-logo{margin-bottom:28px}
+.pw-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 16px}
+.pw-opt{position:relative;text-align:left;padding:16px 14px;background:var(--bg2);border:2px solid var(--border3);color:var(--text);cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:4px}
+.pw-opt b{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--text2)}
+.pw-opt span{font-family:var(--disp);font-size:26px}
+.pw-opt small{font-size:13px;color:var(--text2);font-family:var(--mono)}
+.pw-opt em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--text3)}
+.pw-opt i{position:absolute;top:-10px;right:8px;font-style:normal;font-family:var(--mono);font-size:10px;background:var(--green);color:#0a0a0a;padding:2px 6px;font-weight:700}
+.pw-opt.sel{border-color:var(--green);box-shadow:4px 4px 0 var(--green)}
+.pw-cta{width:100%;justify-content:center;margin-bottom:10px}
+.pw-feats{list-style:none;display:grid;gap:7px;margin:24px 0;padding:0}
+.pw-feats li{font-size:14px;padding-left:22px;position:relative;color:var(--text2)}
+.pw-feats li:before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+.pw-sair{background:none;border:0;color:var(--text3);font-family:var(--mono);font-size:11px;text-decoration:underline;cursor:pointer;padding:0}
 .lp-plans{display:grid;gap:14px}
 .lp-plan{padding:22px;border:2px solid var(--border3);background:var(--bg2)}
 .lp-plan.pro{border-color:var(--green)}
@@ -722,10 +738,10 @@ html.has-session #landing-screen{display:none}
       <h1 class="lp-h1">Sua rotina vira <em>um jogo.</em></h1>
       <p class="lp-lead">Marque seus hábitos, ganhe <b>XP</b>, segure o <b>streak</b> e suba de nível. Pra quem cansou de recomeçar toda segunda.</p>
       <div class="lp-ctas">
-        <button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Começar grátis →</button>
+        <button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Começar por R$10/mês →</button>
         <button class="lp-btn lp-btn-ghost" onclick="abrirAuth('login')">Já tenho conta</button>
       </div>
-      <div class="lp-micro">GRÁTIS · SEM CARTÃO · FUNCIONA NO CELULAR</div>
+      <div class="lp-micro">R$10/MÊS · CANCELE QUANDO QUISER · FUNCIONA NO CELULAR</div>
     </div>
 
     <div class="lp-phone" aria-label="Exemplo das Missões do Dia">
@@ -775,23 +791,47 @@ html.has-session #landing-screen{display:none}
 
   <section class="lp-sec"><div class="lp-wrap">
     <span class="lp-tag">Planos</span>
-    <h2 class="lp-h2">Comece <em>de graça.</em></h2>
+    <h2 class="lp-h2">Um plano. <em>Tudo liberado.</em></h2>
     <div class="lp-plans">
-      <div class="lp-plan"><h3>Free</h3><div class="pr">R$ 0 · pra sempre</div>
-        <ul><li>Até 6 hábitos e 3 metas</li><li>XP, níveis, streak e conquistas</li><li>2 desafios da Arena por semana</li><li>Estatísticas dos últimos 7 dias</li><li>Ver o ranking global</li></ul></div>
-      <div class="lp-plan pro"><h3>Pro</h3><div class="pr">Opcional · quando quiser mais</div>
-        <ul><li>Hábitos e metas ilimitados</li><li>Todos os desafios da Arena</li><li>Estatísticas longas + mapa de 60 dias</li><li>Participar do ranking e da competição semanal</li><li>Estudos com disciplinas ilimitadas</li></ul></div>
+      <div class="lp-plan pro"><h3>RITOX</h3><div class="pr">R$ 10/mês · ou R$ 97/ano (2 meses grátis)</div>
+        <ul><li>Hábitos e metas ilimitados</li><li>XP, níveis, streak e conquistas</li><li>Todos os desafios da Arena Semanal</li><li>Ranking global + competição semanal</li><li>Estatísticas completas + mapa de 60 dias</li><li>Modo Estudos com disciplinas ilimitadas</li><li>Sem fidelidade: cancele quando quiser</li></ul></div>
     </div>
   </div></section>
 
   <section class="lp-final"><div class="lp-wrap">
     <h2 class="lp-h2">Todo dia é <em>um rito.</em></h2>
-    <p class="lp-lead" style="margin:0 auto">Leva menos de 1 minuto pra criar a conta e marcar sua primeira missão.</p>
-    <div class="lp-ctas"><button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Criar minha conta grátis →</button></div>
+    <p class="lp-lead" style="margin:0 auto">Menos que um café por mês. Leva 1 minuto pra criar a conta e marcar sua primeira missão.</p>
+    <div class="lp-ctas"><button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Criar minha conta →</button></div>
     <div class="lp-foot">RITOX — O Jogo da Disciplina · Todo dia é um rito · <a href="https://instagram.com/ritox.app" target="_blank" rel="noopener">@ritox.app</a></div>
   </div></section>
 
-  <div class="lp-sticky" id="lp-sticky"><button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Começar grátis →</button></div>
+  <div class="lp-sticky" id="lp-sticky"><button class="lp-btn lp-btn-main" onclick="abrirAuth('register')">Começar por R$10/mês →</button></div>
+</div>
+
+<!-- ======= PAYWALL (logado sem assinatura) ======= -->
+<div id="paywall-screen" style="display:none">
+  <div class="lp-wrap pw-box">
+    <div class="lp-logo">RITO<span class="bx">X</span><small>O JOGO DA DISCIPLINA</small></div>
+    <div id="pw-wait" style="display:none">
+      <h2 class="lp-h2">Confirmando <em>seu pagamento...</em></h2>
+      <p class="lp-lead">Isso leva alguns segundos. Não feche esta página.</p>
+      <div class="spinner" style="margin:18px 0"></div>
+      <div class="lp-micro" id="pw-wait-msg"></div>
+    </div>
+    <div id="pw-main">
+      <span class="lp-tag">Último passo</span>
+      <h2 class="lp-h2">Ative seu <em>RITOX.</em></h2>
+      <p class="lp-lead">Conta criada. Escolha o plano pra liberar o jogo completo.</p>
+      <div class="pw-opts">
+        <button class="pw-opt sel" id="pw-mensal" onclick="pwSel('mensal')"><b>Mensal</b><span>R$ 10<small>/mês</small></span></button>
+        <button class="pw-opt" id="pw-anual" onclick="pwSel('anual')"><i>2 MESES GRÁTIS</i><b>Anual</b><span>R$ 97<small>/ano</small></span><em>= R$ 8,08/mês</em></button>
+      </div>
+      <button class="lp-btn lp-btn-main pw-cta" id="pw-cta" onclick="upgradeToPro()">Assinar e começar →</button>
+      <div class="lp-micro">PAGAMENTO SEGURO VIA MERCADO PAGO · CARTÃO DE CRÉDITO · CANCELE QUANDO QUISER</div>
+      <ul class="pw-feats"><li>Hábitos e metas ilimitados</li><li>XP, níveis, streak e conquistas</li><li>Arena semanal, ranking e competição</li><li>Estatísticas completas e modo Estudos</li></ul>
+      <button class="pw-sair" onclick="logout()">Sair da conta (<span id="pw-email"></span>)</button>
+    </div>
+  </div>
 </div>
 
 <!-- ======= LOGIN SCREEN ======= -->
@@ -1234,8 +1274,8 @@ html.has-session #landing-screen{display:none}
       <div class="plan-card reco">
         <div class="plan-badge">Recomendado</div>
         <div class="plan-name">Pro</div>
-        <div class="plan-price" id="pro-price">R$29<small>/mês</small></div>
-        <div class="plan-price-sub" id="pro-price-sub">ou R$197/ano — economize 43%</div>
+        <div class="plan-price" id="pro-price">R$10<small>/mês</small></div>
+        <div class="plan-price-sub" id="pro-price-sub">ou R$97/ano — 2 meses grátis</div>
         <div class="plan-toggle">
           <button class="btn-sm" id="btn-tog-mensal" style="border-color:var(--green);color:var(--green)" onclick="planoToggle('mensal',this)">Mensal</button>
           <button class="btn-sm" id="btn-tog-anual" onclick="planoToggle('anual',this)">Anual</button>
@@ -1260,8 +1300,8 @@ html.has-session #landing-screen{display:none}
       <div class="stitle">Dúvidas frequentes</div>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
         <div><div style="font-size:13px;font-weight:600;color:var(--text)">Posso cancelar quando quiser?</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Sim. Sem fidelidade — cancele quando quiser, sem multa.</div></div>
-        <div><div style="font-size:13px;font-weight:600;color:var(--text)">Meu progresso do Free é mantido?</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Sim. Todo XP, streak, hábitos e histórico continuam exatamente iguais ao assinar.</div></div>
-        <div><div style="font-size:13px;font-weight:600;color:var(--text)">Como funciona o pagamento?</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Ainda estamos integrando a cobrança. Clique em "Assinar Pro" pra entrar na lista de espera.</div></div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--text)">Se eu cancelar, perco meu progresso?</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Não. Seu XP, streak e histórico ficam guardados. Ao assinar de novo, tudo volta como estava.</div></div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--text)">Como funciona o pagamento?</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Pelo Mercado Pago, com renovação automática. Você recebe o recibo por e-mail e pode cancelar aqui mesmo, a qualquer momento.</div></div>
       </div>
     </div>
   </div>
@@ -1312,6 +1352,7 @@ window._SB_INIT = function() {
       if(event==='SIGNED_OUT'){
         currentUser=null; S={};
         document.getElementById('app-screen').style.display='none';
+        document.getElementById('paywall-screen').style.display='none';
         showLogin(); mostrarLanding();
       }
     });
@@ -1659,6 +1700,7 @@ async function logout(){
   if(CONFIGURED) await sb.auth.signOut();
   currentUser=null; S={};
   document.getElementById('app-screen').style.display='none';
+  document.getElementById('paywall-screen').style.display='none';
   showLogin(); mostrarLanding(); window.scrollTo(0,0);
 }
 
@@ -1691,6 +1733,8 @@ async function enterApp(user){
   const timeout = new Promise(resolve => setTimeout(resolve, 5000));
   await Promise.race([loadFromDB(), timeout]);
   await carregarAssinatura();
+  if(!souPro()){ mostrarPaywall(); return; }
+  document.getElementById('paywall-screen').style.display='none';
   document.getElementById('login-screen').style.display='none';
   document.getElementById('login-screen').style.visibility='hidden';
   { const l=document.getElementById('landing-screen'); if(l) l.style.display='none'; }
@@ -3052,14 +3096,15 @@ Crie um cronograma de segunda a sexta com disciplinas, temas e duração. Priori
 }
 
 // PLANOS
-const PLANO_PRECOS={mensal:{val:'R$29',sub:'/mês',info:'ou R$197/ano — economize 43%'},anual:{val:'R$197',sub:'/ano',info:'equivale a R$16,42/mês'}};
+const PLANO_PRECOS={mensal:{val:'R$10',sub:'/mês',info:'ou R$97/ano — 2 meses grátis'},anual:{val:'R$97',sub:'/ano',info:'equivale a R$8,08/mês'}};
 function renderPlanos(){
   const plano=MEU_PLANO||'free';
   const wrap=document.getElementById('plano-atual-wrap');
   if(wrap) wrap.innerHTML=`<div class="plano-atual">Plano atual: <b>${plano==='pro'?'PRO 💎':'FREE'}</b></div>`;
   const btnFree=document.getElementById('btn-plan-free'),btnPro=document.getElementById('btn-plan-pro');
+  if(btnFree){const fc=btnFree.closest('.plan-card'); if(fc) fc.style.display='none';}
+  if(wrap&&plano==='pro') wrap.innerHTML=`<div class="plano-atual">Assinatura <b>ativa 💎</b>${PRO_VALID_UNTIL?' · próxima renovação até '+new Date(PRO_VALID_UNTIL).toLocaleDateString('pt-BR'):''} · <a href="#" onclick="cancelarAssinatura();return false" style="color:var(--text3)">cancelar assinatura</a></div>`;
   if(plano==='pro'){
-    if(btnFree){btnFree.textContent='Fazer downgrade';btnFree.disabled=false;}
     if(btnPro){btnPro.textContent='✅ Seu plano atual';btnPro.disabled=true;}
   }else{
     if(btnFree){btnFree.textContent='Seu plano atual';btnFree.disabled=true;}
@@ -3080,8 +3125,9 @@ async function upgradeToPro(){
     toast('Crie uma conta pra assinar o Pro','terr','⚠️');
     return;
   }
-  const btnPro=document.getElementById('btn-plan-pro');
-  if(btnPro){btnPro.disabled=true;btnPro.textContent='Gerando checkout...';}
+  const btnPro=document.getElementById(document.getElementById('paywall-screen').style.display==='block'?'pw-cta':'btn-plan-pro');
+  const btnTxt=btnPro?btnPro.textContent:'';
+  if(btnPro){btnPro.disabled=true;btnPro.textContent='Abrindo o pagamento...';}
   try{
     const res=await fetch('/api/criar-assinatura',{
       method:'POST',
@@ -3094,11 +3140,11 @@ async function upgradeToPro(){
   }catch(e){
     console.error('upgradeToPro error:',e);
     toast('Checkout indisponível no momento. Tente novamente em instantes.','terr','⚠️');
-    if(btnPro){btnPro.disabled=false;btnPro.textContent='⚡ Assinar Pro';}
+    if(btnPro){btnPro.disabled=false;btnPro.textContent=btnTxt;}
   }
 }
 async function cancelarAssinatura(){
-  if(!confirm('Cancelar sua assinatura Pro? Você perde os recursos Pro imediatamente.'))return;
+  if(!confirm('Cancelar sua assinatura? As próximas cobranças param e você continua usando até o fim do período já pago. Seu progresso fica guardado.'))return;
   try{
     const{data:{session}}=await sb.auth.getSession();
     const res=await fetch('/api/cancelar-assinatura',{
@@ -3106,9 +3152,9 @@ async function cancelarAssinatura(){
       headers:{'Content-Type':'application/json',Authorization:`Bearer ${session?.access_token||''}`},
     });
     if(!res.ok) throw new Error('Falha ao cancelar');
-    toast('Assinatura cancelada. Você voltou pro plano Free.','','✅');
+    toast('Assinatura cancelada. Seu acesso segue até o fim do período pago.','','✅');
     await carregarAssinatura();
-    renderPlanos();
+    if(!souPro()) mostrarPaywall(); else renderPlanos();
   }catch(e){
     console.error('cancelarAssinatura error:',e);
     toast('Não foi possível cancelar agora. Tente novamente.','terr','⚠️');
@@ -3122,6 +3168,33 @@ function openOv(id){document.getElementById(id).classList.add('open');}
 function closeOv(id){document.getElementById(id).classList.remove('open');}
 ['ov-hb','ov-mt'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{if(e.target===document.getElementById(id))closeOv(id);}));
 
+
+// ======= PAYWALL =======
+function pwSel(m){ PLANO_SEL=m; document.getElementById('pw-mensal').classList.toggle('sel',m==='mensal'); document.getElementById('pw-anual').classList.toggle('sel',m==='anual'); }
+let PW_POLL=false;
+async function mostrarPaywall(){
+  hideLoading();
+  ['login-screen','landing-screen','app-screen'].forEach(id=>{const e=document.getElementById(id); if(e){e.style.display='none';}});
+  document.documentElement.classList.remove('has-session'); document.getElementById('boot').style.display='none';
+  const pw=document.getElementById('paywall-screen'); pw.style.display='block'; window.scrollTo(0,0);
+  const em=document.getElementById('pw-email'); if(em) em.textContent=currentUser?.email||'';
+  pwSel(PLANO_SEL||'mensal');
+  const voltouDoCheckout=/[?&]upgrade=ok/.test(location.search);
+  if(voltouDoCheckout && !PW_POLL){
+    PW_POLL=true;
+    document.getElementById('pw-main').style.display='none'; document.getElementById('pw-wait').style.display='block';
+    for(let i=0;i<40;i++){ // ~2 min
+      await new Promise(r=>setTimeout(r,3000));
+      await carregarAssinatura();
+      if(souPro()){ try{history.replaceState(null,'',location.pathname);}catch(e){} toast('Assinatura ativa. Bem-vindo ao RITOX!','','🔥'); PW_POLL=false; return enterApp(currentUser); }
+      if(i===10) document.getElementById('pw-wait-msg').textContent='Às vezes a confirmação leva alguns minutos. Pode deixar aberta.';
+    }
+    PW_POLL=false;
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
+    document.getElementById('pw-wait').style.display='none'; document.getElementById('pw-main').style.display='block';
+    toast('Ainda não recebemos a confirmação. Se você pagou, recarregue a página em alguns minutos.','terr','⏳');
+  }
+}
 // ======= LANDING + NAV MOBILE =======
 function mostrarLanding(){
   document.documentElement.classList.remove('has-session');

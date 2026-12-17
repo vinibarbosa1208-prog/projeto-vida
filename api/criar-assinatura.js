@@ -45,8 +45,8 @@ module.exports = async function handler(req, res) {
 
     const SITE_URL = process.env.SITE_URL || 'https://projeto-vida-ten.vercel.app';
     const plano = ciclo === 'anual'
-      ? { reason: 'RITOX Pro — Anual', transaction_amount: 197, frequency: 12 }
-      : { reason: 'RITOX Pro — Mensal', transaction_amount: 29, frequency: 1 };
+      ? { reason: 'RITOX Pro — Anual', transaction_amount: 97, frequency: 12 }
+      : { reason: 'RITOX Pro — Mensal', transaction_amount: 10, frequency: 1 };
 
     // Nome exibido na fatura do cartão do assinante (máx. 13 caracteres —
     // limite documentado pela API do Mercado Pago). Ajustável via env var

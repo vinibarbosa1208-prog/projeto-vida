@@ -72,9 +72,9 @@ module.exports = async function handler(req, res) {
     }
 
     const userId = sub.external_reference;
-    // Só libera Pro para assinaturas com os valores oficiais do RITOX (R$29/mês ou R$197/ano, BRL).
+    // Só libera Pro para assinaturas com os valores oficiais do RITOX (R$10/mês ou R$97/ano, BRL).
     const valorOk = sub.auto_recurring?.currency_id === 'BRL'
-      && [29, 197].includes(Number(sub.auto_recurring?.transaction_amount));
+      && [10, 97].includes(Number(sub.auto_recurring?.transaction_amount));
     const isAuthorized = sub.status === 'authorized' && valorOk;
     if (sub.status === 'authorized' && !valorOk) console.error('webhook: assinatura com valor inesperado', preapprovalId, sub.auto_recurring);
     const freqType = sub.auto_recurring?.frequency_type;
@@ -92,6 +92,14 @@ module.exports = async function handler(req, res) {
     if (!SERVICE_KEY) {
       console.error('webhook: SUPABASE_SERVICE_ROLE_KEY ausente — não foi possível atualizar o plano');
       res.status(200).json({ received: true, warning: 'service key ausente' });
+      return;
+    }
+
+    // Cancelada, pausada ou cobrança recusada: não revoga na hora. O acesso
+    // expira sozinho em pro_valid_until (fim do período pago + folga).
+    if (!isAuthorized) {
+      console.log('webhook: assinatura não autorizada, acesso expira em pro_valid_until', preapprovalId, sub.status);
+      res.status(200).json({ received: true });
       return;
     }
 

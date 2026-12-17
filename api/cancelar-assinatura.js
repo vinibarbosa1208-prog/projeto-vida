@@ -70,7 +70,8 @@ module.exports = async function handler(req, res) {
         Authorization: `Bearer ${SERVICE_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ plano: 'free', pro_valid_until: null, updated_at: new Date().toISOString() }),
+      // Mantém o acesso até o fim do período já pago (pro_valid_until); só marca o ciclo como cancelado.
+      body: JSON.stringify({ ciclo: 'cancelado', updated_at: new Date().toISOString() }),
     });
 
     res.status(200).json({ ok: true });
