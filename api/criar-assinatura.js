@@ -7,9 +7,33 @@ module.exports = async function handler(req, res) {
     return;
   }
   try {
-    const { user_id, email, ciclo } = req.body || {};
-    if (!user_id || !email || !ciclo || !['mensal', 'anual'].includes(ciclo)) {
-      res.status(400).json({ error: 'Parâmetros inválidos (user_id, email e ciclo são obrigatórios)' });
+    const { ciclo } = req.body || {};
+    if (!ciclo || !['mensal', 'anual'].includes(ciclo)) {
+      res.status(400).json({ error: 'Parâmetro inválido (ciclo: mensal ou anual)' });
+      return;
+    }
+
+    // Usuário vem da sessão do Supabase (header Authorization), nunca do body.
+    const accessToken = (req.headers.authorization || '').replace(/^Bearer /i, '');
+    if (!accessToken) {
+      res.status(401).json({ error: 'Não autenticado' });
+      return;
+    }
+    const SUPABASE_URL = process.env.SUPABASE_URL || 'https://mmfvdzecujukjlfbpjia.supabase.co';
+    const ANON_KEY = process.env.SUPABASE_ANON_KEY
+      || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1tZnZkemVjdWp1a2psZmJwamlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk2NzgzOTIsImV4cCI6MjA5NTI1NDM5Mn0.8oby1ts9cRmJ8GnHwJOQlgTDR6jaIlxyhqKVmqHQ2HY';
+    const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: ANON_KEY, Authorization: `Bearer ${accessToken}` },
+    });
+    if (!userRes.ok) {
+      res.status(401).json({ error: 'Sessão inválida' });
+      return;
+    }
+    const authUser = await userRes.json();
+    const user_id = authUser.id;
+    const email = authUser.email;
+    if (!user_id || !email) {
+      res.status(401).json({ error: 'Sessão inválida' });
       return;
     }
 

@@ -1098,7 +1098,7 @@ html.has-session #landing-screen{display:none}
       <button class="est-tab" onclick="estTab('questoes',this)">✏️ Questões</button>
       <button class="est-tab" onclick="estTab('erros',this)">❌ Banco de Erros</button>
       <button class="est-tab" onclick="estTab('revisoes',this)">🔁 Revisões</button>
-      <button class="est-tab" onclick="estTab('ia-estudos',this)">🤖 IA Coach</button>
+      <button class="est-tab g-off" onclick="estTab('ia-estudos',this)">🤖 IA Coach</button>
     </div>
     <div id="est-content"></div>
   </div>
@@ -1249,7 +1249,7 @@ html.has-session #landing-screen{display:none}
           <li class="on"><span class="pf-ic">✓</span> Conquistas + badges exclusivos Pro</li>
           <li class="on"><span class="pf-ic">✓</span> Arena Semanal — todos os desafios</li>
           <li class="on"><span class="pf-ic">✓</span> Estatísticas completas — 14 dias + heatmap 60 dias</li>
-          <li class="on"><span class="pf-ic">✓</span> Estudos — disciplinas ilimitadas + 🤖 IA Coach</li>
+          <li class="on"><span class="pf-ic">✓</span> Estudos — disciplinas ilimitadas (🤖 IA Coach em breve)</li>
           <li class="on"><span class="pf-ic">✓</span> Ranking Global + Competição Semanal completos</li>
           <li class="on"><span class="pf-ic">✓</span> Suporte prioritário</li>
         </ul>
@@ -1273,7 +1273,9 @@ html.has-session #landing-screen{display:none}
 // Carregar Supabase SDK de forma assíncrona para evitar conflito
 (function() {
   var s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+  s.integrity = 'sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o';
+  s.crossOrigin = 'anonymous';
   s.onload = function() {
     window._SB_SDK = window.supabase;
     if(typeof window.supabase !== 'undefined') {
@@ -2138,7 +2140,7 @@ async function syncProfile(){
   try{
     await sb.from('user_profiles').upsert({
       user_id:currentUser.id,
-      username:document.getElementById('av-name')?.textContent||'Jogador',
+      username:limparNome(document.getElementById('av-name')?.textContent),
       avatar_emoji:lv.icon,
       level_name:lv.nome,
       total_xp:S.totalXP||0,
@@ -2164,7 +2166,7 @@ async function syncWeekly(){
     await sb.from('weekly_competitions').upsert({
       week_key:wk,
       user_id:currentUser.id,
-      username:document.getElementById('av-name')?.textContent||'Jogador',
+      username:limparNome(document.getElementById('av-name')?.textContent),
       avatar_emoji:lv.icon,
       xp_semana:wkDates.reduce((s,dt)=>s+(S.dias[dt]?.xp||0),0),
       habitos_semana:habitosW,
@@ -2176,6 +2178,9 @@ async function syncWeekly(){
   }catch(e){console.error('syncWeekly error:',e);}
 }
 
+// Escapa texto vindo do banco antes de pôr no HTML (evita injeção de código entre usuários)
+function esc(v){return String(v==null?'':v).replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));}
+function limparNome(v){return String(v||'Jogador').replace(/[<>"`&\\]/g,'').trim().slice(0,30)||'Jogador';}
 function renderRankItem(item,idx,tipo,myId){
   const isMe=item.user_id===myId;
   const pos=idx+1;
@@ -2183,14 +2188,14 @@ function renderRankItem(item,idx,tipo,myId){
   const score=tipo==='xp'?`${(item.total_xp||0).toLocaleString('pt-BR')} XP`:
                tipo==='streak'?`${item.streak||0} dias`:
                `${(item.pontos_total||0).toLocaleString('pt-BR')} pts`;
-  const detail=tipo==='xp'?`${item.level_name||'Iniciante'} · streak ${item.streak||0}d`:
+  const detail=tipo==='xp'?`${esc(item.level_name||'Iniciante')} · streak ${+item.streak||0}d`:
                 tipo==='streak'?`${(item.total_xp||0).toLocaleString('pt-BR')} XP total`:
                 `${item.xp_semana||0} XP · ${item.habitos_semana||0} hábitos`;
   return `<div class="rank-global-item ${isMe?'me':''}">
     <div class="rank-pos-big ${posCls}">${pos<=3?['🥇','🥈','🥉'][pos-1]:pos}</div>
-    <div class="rank-avatar">${item.avatar_emoji||'🌱'}</div>
+    <div class="rank-avatar">${esc(item.avatar_emoji||'🌱')}</div>
     <div class="rank-info">
-      <div class="rank-username">${item.username||'Jogador'}${isMe?' (você)':''}</div>
+      <div class="rank-username">${esc(item.username||'Jogador')}${isMe?' (você)':''}</div>
       <div class="rank-detail">${detail}</div>
     </div>
     <div class="rank-score">${score}</div>
@@ -2320,21 +2325,21 @@ async function renderCompeticao(){
     const p1=lista[0],p2=lista[1],p3=lista[2];
     const podioHtml=`<div class="podio-wrap">
       ${p2?`<div class="podio-item p2">
-        <div class="podio-avatar">${p2.avatar_emoji||'🌱'}</div>
-        <div class="podio-name">${p2.username||'Jogador'}</div>
+        <div class="podio-avatar">${esc(p2.avatar_emoji||'🌱')}</div>
+        <div class="podio-name">${esc(p2.username||'Jogador')}</div>
         <div class="podio-xp">${(p2.pontos_total||0).toLocaleString()} pts</div>
         <div class="podio-bar"><div class="podio-rank">2</div></div>
       </div>`:''}
       ${p1?`<div class="podio-item p1">
         <div class="podio-crown">👑</div>
-        <div class="podio-avatar">${p1.avatar_emoji||'🌱'}</div>
-        <div class="podio-name">${p1.username||'Jogador'}</div>
+        <div class="podio-avatar">${esc(p1.avatar_emoji||'🌱')}</div>
+        <div class="podio-name">${esc(p1.username||'Jogador')}</div>
         <div class="podio-xp">${(p1.pontos_total||0).toLocaleString()} pts</div>
         <div class="podio-bar"><div class="podio-rank">1</div></div>
       </div>`:'<div class="empty">Seja o primeiro!</div>'}
       ${p3?`<div class="podio-item p3">
-        <div class="podio-avatar">${p3.avatar_emoji||'🌱'}</div>
-        <div class="podio-name">${p3.username||'Jogador'}</div>
+        <div class="podio-avatar">${esc(p3.avatar_emoji||'🌱')}</div>
+        <div class="podio-name">${esc(p3.username||'Jogador')}</div>
         <div class="podio-xp">${(p3.pontos_total||0).toLocaleString()} pts</div>
         <div class="podio-bar"><div class="podio-rank">3</div></div>
       </div>`:''}
@@ -2349,9 +2354,9 @@ async function renderCompeticao(){
     document.getElementById('minha-posicao-semanal').innerHTML=me?
       `<div class="rank-global-item me">
         <div class="rank-pos-big ${minhaPos===0?'p1':minhaPos===1?'p2':minhaPos===2?'p3':''}">${minhaPos+1}º</div>
-        <div class="rank-avatar">${me.avatar_emoji||'🌱'}</div>
+        <div class="rank-avatar">${esc(me.avatar_emoji||'🌱')}</div>
         <div class="rank-info">
-          <div class="rank-username">Você — ${me.username||'Jogador'}</div>
+          <div class="rank-username">Você — ${esc(me.username||'Jogador')}</div>
           <div class="rank-detail">${me.xp_semana||0} XP · ${me.habitos_semana||0} hábitos esta semana</div>
         </div>
         <div class="rank-score">${(me.pontos_total||0).toLocaleString()} pts</div>
@@ -2934,7 +2939,7 @@ function marcarRevisado(id){
 
 function addDisc(){
   if(!souPro()&&(S.estudos?.disciplinas||[]).length>=3){
-    abrirUpsell('Free permite até 3 disciplinas. Assine o Pro pra disciplinas ilimitadas + IA Coach 💎');
+    abrirUpsell('Free permite até 3 disciplinas. Assine o Pro pra disciplinas ilimitadas 💎');
     return;
   }
   const nomes=['Nova Disciplina','Física','Química','História','Geografia','Biologia','Filosofia','Sociologia'];
@@ -3080,8 +3085,8 @@ async function upgradeToPro(){
   try{
     const res=await fetch('/api/criar-assinatura',{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({user_id:currentUser.id,email:currentUser.email,ciclo:PLANO_SEL})
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+((await sb.auth.getSession()).data.session?.access_token||'')},
+      body:JSON.stringify({ciclo:PLANO_SEL})
     });
     const data=await res.json();
     if(!res.ok||!data.init_point) throw new Error(data.error||'Checkout indisponível');

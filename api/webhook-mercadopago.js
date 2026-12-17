@@ -30,23 +30,37 @@ module.exports = async function handler(req, res) {
       });
       const manifest = `id:${dataId};request-id:${xRequestId};ts:${parts.ts};`;
       const hash = crypto.createHmac('sha256', secret).update(manifest).digest('hex');
-      if (hash !== parts.v1) {
+      const a = Buffer.from(hash, 'utf8');
+      const b = Buffer.from(String(parts.v1 || ''), 'utf8');
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
         res.status(401).json({ error: 'Assinatura inválida' });
         return;
       }
     }
 
     const type = req.body?.type || req.query.type;
-    const preapprovalId = req.body?.data?.id || req.query['data.id'];
+    const dataIdRaw = req.body?.data?.id || req.query['data.id'];
+    const MP_TOKEN = process.env.MP_ACCESS_TOKEN;
+    let preapprovalId = type === 'preapproval' ? dataIdRaw : null;
 
-    if (type !== 'preapproval' || !preapprovalId) {
+    // Cobrança recorrente aprovada: o aviso traz o id do pagamento autorizado;
+    // buscamos a assinatura dele e renovamos a validade do Pro.
+    if (type === 'subscription_authorized_payment' && dataIdRaw) {
+      const apRes = await fetch(`https://api.mercadopago.com/authorized_payments/${encodeURIComponent(dataIdRaw)}`, {
+        headers: { Authorization: `Bearer ${MP_TOKEN}` },
+      });
+      const ap = await apRes.json().catch(() => ({}));
+      if (apRes.ok && ap.preapproval_id) preapprovalId = ap.preapproval_id;
+    }
+
+    if (!preapprovalId) {
       // Notificação que não é sobre assinatura (ex: payment avulso) — só confirma o recebimento.
       res.status(200).json({ received: true });
       return;
     }
 
     const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN;
-    const mpRes = await fetch(`https://api.mercadopago.com/preapproval/${preapprovalId}`, {
+    const mpRes = await fetch(`https://api.mercadopago.com/preapproval/${encodeURIComponent(preapprovalId)}`, {
       headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` },
     });
     const sub = await mpRes.json();
@@ -58,7 +72,11 @@ module.exports = async function handler(req, res) {
     }
 
     const userId = sub.external_reference;
-    const isAuthorized = sub.status === 'authorized';
+    // Só libera Pro para assinaturas com os valores oficiais do RITOX (R$29/mês ou R$197/ano, BRL).
+    const valorOk = sub.auto_recurring?.currency_id === 'BRL'
+      && [29, 197].includes(Number(sub.auto_recurring?.transaction_amount));
+    const isAuthorized = sub.status === 'authorized' && valorOk;
+    if (sub.status === 'authorized' && !valorOk) console.error('webhook: assinatura com valor inesperado', preapprovalId, sub.auto_recurring);
     const freqType = sub.auto_recurring?.frequency_type;
     const freq = sub.auto_recurring?.frequency;
     const ciclo = freqType === 'months' && freq === 12 ? 'anual' : 'mensal';
